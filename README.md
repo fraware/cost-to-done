@@ -1,12 +1,27 @@
 # Cost to Done
 
-**The cheapest AI model might be the most expensive way to finish your work.**
+Compare coding agents by **cost per successful task**. Count what you spent on failed attempts, too.
 
-Compare the cost of completing the same coding tasks with different AI agent configurations. Import existing Harbor results or structured trial receipts, retain expenditure on failed attempts, and generate a local HTML report. Missing costs stay unavailable.
+[Try the browser calculator](https://fraware.github.io/cost-to-done/calculator.html) · [Compare existing Harbor jobs](docs/compare-harbor.md) · [View a synthetic report](https://fraware.github.io/cost-to-done/report.html) · [Documentation](docs/README.md)
 
-[Try the browser calculator](https://fraware.github.io/cost-to-done/calculator.html) · [View a synthetic sample report](https://fraware.github.io/cost-to-done/report.html) · [Explore Terminal-Bench evidence](https://fraware.github.io/cost-to-done/terminal-bench.html) · [Documentation](docs/README.md)
+## What did a successful Terminal-Bench trial cost?
+
+Two Terminal-Bench 4.1 submissions recorded nearly the same number of successes. Their reported inference costs per success differed by a factor of four.
+
+| Configuration | Accepted trials | Reported spend | Per success |
+| --- | ---: | ---: | ---: |
+| GPT-6.2 Sol / Codex | 203/330 | $349.16 | $1.72 |
+| GPT-6.2 Astra / Codex | 205/330 | $1,409.14 | $6.87 |
+
+Divide each submission’s total reported inference spend by its accepted trial count. The first row works out to $349.16 ÷ 203, or $1.72. Missing costs stay unavailable.
+
+These figures come from third-party aggregates. Cost coverage and retry histories are unverified. The comparison describes these two submissions and establishes no general model ranking.
+
+[Explore all 32 submissions and 10,560 recorded trials](https://fraware.github.io/cost-to-done/terminal-bench.html) · [Reproduce the calculation](docs/terminal-bench-4-1.md)
 
 ## Quick start
+
+Import Harbor results or structured trial receipts to generate your own local HTML report.
 
 Install the [v0.1.0 alpha release](https://github.com/fraware/cost-to-done/releases/tag/v0.1.0). Python 3.11–3.13 on Linux is covered by CI. No API key, Docker or paid service is needed for this example. The package is not on PyPI.
 
@@ -29,9 +44,7 @@ cost-to-done compare-harbor \
 
 Replace the example paths with your own completed jobs. The comparison checks matching task identifiers and checksums and shows verifier outcomes, elapsed time and available agent-reported cost estimates. Missing costs stay unavailable. See [matched Harbor comparison](docs/compare-harbor.md).
 
-## External benchmark analysis
-
-[Terminal-Bench 4.1: reported inference cost per accepted trial](https://fraware.github.io/cost-to-done/terminal-bench.html). Recomputed from all 32 explicitly targeted 4.1 submission records at a pinned upstream commit, covering 10,560 recorded trials. GPT-6.2 Sol/Codex and GPT-6.2 Astra/Codex recorded 203/330 and 205/330 accepted trials, respectively, with reported inference expenditure per accepted trial of $1.72 and $6.87. The ratios use third-party reported aggregates with unverified cost coverage and retry history; they are not our own executions, invoices, or a model ranking. See [source and method](docs/terminal-bench-4-1.md).
+## DeepSWE recovery accounting
 
 [DeepSWE recovery accounting](https://fraware.github.io/cost-to-done/deepswe.html). Reconstructed 339 assignment records across 113 shared task names from a pinned publisher export. Reason reports 165 final passes and $1,203.289086 total model spend; recovery spend is included. Codex expenditure is unavailable. No comparative cost ratio or paired task-digest verification. [Source and audit](docs/deepswe-recovery-audit.md).
 
