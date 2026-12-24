@@ -7,6 +7,11 @@
 <meta name="description" content="Compare the cost of completed AI work. Open-source trial accounting, local reports and reproducible coding-agent experiments.">
 <title>Cost to Done — Measure the cost of completed AI work</title>
 <link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://fraware.github.io/cost-to-done/">
+<meta property="og:title" content="Cost to Done · What does a successful coding task cost?">
+<meta property="og:description" content="Compare local Harbor results, explore 32 Terminal-Bench submissions or test your assumptions about retries.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fraware.github.io/cost-to-done/">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,22 +22,23 @@
 <main class="container" id="main">
 <section class="hero" aria-labelledby="hero-title">
 <div>
-<p class="eyebrow">Open-source accounting for AI work</p>
+<p class="eyebrow">Open-source tools for coding agents</p>
 <h1 id="hero-title">What does completed AI work actually cost?</h1>
-<p class="lead">Compare agent configurations by total expenditure per verified completion, including recorded failed attempts. Use your existing Harbor runs or inspect our recorded experiments.</p>
-<div class="actions"><a class="button primary" href="#use">Get started</a><a class="button" href="calculator.html">Cost calculator</a></div>
-<p class="micro">Local reports. No API key for offline analysis. MIT licensed.</p>
+<p class="lead">Add up what you spent on every attempt, including failures. Divide by the number of tasks that passed. Compare your Harbor jobs locally or explore the calculation here.</p>
+<div class="actions"><a class="button primary" href="calculator.html">Try the calculator</a><a class="button" href="#use">Get started</a></div>
+<p class="micro">Runs locally. No account or API key needed for analysis. MIT licensed.</p>
 </div>
-<aside class="evidence-panel" aria-label="Observed estimated cost per completion in the development panel">
-<div class="panel-top"><strong>Estimated cost per completion</strong><span>18 paid trials</span></div>
-<div class="chart-row"><div class="chart-label"><span>GPT-6.1 Terra · 9/9</span><strong>$0.005076</strong></div><div class="chart-track" aria-hidden="true"><span class="chart-bar" style="width:25.77%"></span></div></div>
-<div class="chart-row"><div class="chart-label"><span>GPT-6.2 Sol · 9/9</span><strong>$0.019696</strong></div><div class="chart-track" aria-hidden="true"><span class="chart-bar" style="width:100%"></span></div></div>
-<div class="panel-bottom"><strong>3.88×</strong><p>Difference on three public repair tasks. Both configurations used low reasoning effort. Undiscounted token-rate estimates, not invoices or a general ranking.</p><a href="#pilot">View the experiment and evidence</a></div>
+<aside class="evidence-panel" aria-label="Two Terminal-Bench 4.1 submissions">
+<div class="panel-top"><strong>Reported cost per pass</strong><span>Terminal-Bench 4.1</span></div>
+<div class="chart-row"><div class="chart-label"><span>GPT-6.2 Sol · 203/330</span><strong>$1.72</strong></div><div class="chart-track" aria-hidden="true"><span class="chart-bar" style="width:25.02%"></span></div></div>
+<div class="chart-row"><div class="chart-label"><span>GPT-6.2 Astra · 205/330</span><strong>$6.87</strong></div><div class="chart-track" aria-hidden="true"><span class="chart-bar" style="width:100%"></span></div></div>
+<div class="panel-bottom"><p>Both used Codex. Astra recorded two more passes at about four times the reported cost per pass. Cost coverage, retries and task pairing are unverified.</p>
+<a href="terminal-bench.html?q=gpt-6.2&amp;agent=codex#records">Inspect both source records</a></div>
 </aside>
 </section>
 
 <section class="section" id="use" aria-labelledby="use-title">
-<div class="section-header"><h2 id="use-title">Start with your existing work.</h2><p>Python 3.11+. Offline inspection needs no provider credentials or Docker.</p></div>
+<div class="section-header"><h2 id="use-title">Run a local comparison</h2><p>Python 3.11+. Offline inspection needs no provider credentials or Docker.</p></div>
 <div class="quick-grid">
 <div class="code-panel"><div class="code-head"><span>Install and explore</span><span>Synthetic demo</span></div><pre><code>python -m venv .venv
 source .venv/bin/activate
@@ -42,7 +48,7 @@ cost-to-done demo --output demo.html</code></pre><p class="code-foot">Open demo.
 <div class="code-panel"><div class="code-head"><span>Compare two Harbor jobs</span><span>Existing results</span></div><pre><code>cost-to-done compare-harbor \
   fast=./jobs/fast \
   careful=./jobs/careful \
-  --output comparison.html</code></pre><p class="code-foot">Matched task checksums, verifier outcomes, elapsed time and available agent-reported estimates.</p></div>
+  --output comparison.html</code></pre><p class="code-foot">Replace both paths with completed jobs. Each task needs one trial per job and matching checksums. Missing costs stay unavailable.</p></div>
 </div>
 <div class="section-links"><a href="report.html">View synthetic sample report</a><a href="https://github.com/fraware/cost-to-done/blob/main/docs/compare-harbor.md">Harbor comparison guide</a><a href="https://github.com/fraware/cost-to-done#readme">Installation instructions</a><a href="https://github.com/fraware/cost-to-done/releases/tag/v0.1.0">v0.1.0 release</a></div>
 </section>
@@ -59,7 +65,7 @@ cost-to-done demo --output demo.html</code></pre><p class="code-foot">Open demo.
 <tr><th scope="row">GPT-6.1 Terra</th><td class="num">9 / 9</td><td class="num">$0.045686</td><td class="num">$0.005076</td></tr>
 <tr><th scope="row">GPT-6.2 Sol</th><td class="num">9 / 9</td><td class="num">$0.177268</td><td class="num">$0.019696</td></tr>
 </tbody></table></div>
-<p class="note">All scheduled trials completed. The archive audit reconstructed the frozen plan and accounting from original evidence. The estimates price reported input at undiscounted rates; provider-specific pricing adjustments are excluded. No invoice reconciliation, independent replay of these candidates, or held-out generalization.</p>
+<p class="note">All 18 trials passed. Estimated spend per pass differed by 3.88× across these three public tasks. The archive audit reconstructed the frozen plan and accounting from original evidence. The estimates price reported input at undiscounted rates; provider-specific pricing adjustments are excluded. No invoice reconciliation, independent replay of these candidates, or held-out generalization.</p>
 <div class="section-links"><a href="https://github.com/fraware/cost-to-done/blob/main/docs/development-panel-observations.md">Experiment details</a><a href="https://github.com/fraware/cost-to-done/actions/runs/45317198614">Original execution</a><a href="https://github.com/fraware/cost-to-done/actions/runs/45320390734">Archive audit</a></div>
 </div>
 <div class="evidence-block" id="replay">
@@ -100,5 +106,29 @@ cost-to-done validate-repo-task ./repair-task</code></pre></div>
 </div></section>
 </main>
 <footer class="container site-footer"><span>Cost to Done · MIT license · No analytics or tracking</span><span><a href="https://github.com/fraware/cost-to-done">Source</a> · <a href="https://github.com/fraware/cost-to-done/blob/main/CONTRIBUTING.md">Contribute</a></span></footer>
+<script>
+for (const panel of document.querySelectorAll('.code-panel')) {
+  const commands = panel.querySelector('code');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'copy-commands';
+  button.textContent = 'Copy';
+  button.setAttribute('aria-label', 'Copy commands for '+panel.querySelector('.code-head span').textContent);
+  const status = document.createElement('span');
+  status.setAttribute('role','status');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(commands.textContent);
+      status.textContent = 'Copied';
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(commands);
+      status.textContent = 'Selected for manual copy';
+    }
+  });
+  panel.querySelector('.code-head').append(button);
+  panel.querySelector('pre').after(status);
+}
+</script>
 </body>
 </html>

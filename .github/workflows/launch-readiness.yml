@@ -53,7 +53,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ce7f38493e56304b97cceacbd08ffac30e98507b
+          # Compare production with the PR base, or the selected manual revision.
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -63,7 +64,9 @@ jobs:
           set -euo pipefail
           python3 scripts/prepare_site_fonts.py
           mkdir "$RUNNER_TEMP/live"
-          for file in index.html calculator.html report.html terminal-bench.html deepswe.html site.css benchmark-explorer.js data/terminal-bench-4-1.json data/deepswe-recovery.json fonts/IBMPlexSans-Regular.woff2 fonts/IBMPlexSans-Medium.woff2 fonts/IBMPlexSans-SemiBold.woff2 fonts/IBMPlexSans-Bold.woff2 fonts/IBMPlexMono-Regular.woff2 fonts/OFL.txt; do
+          files=()
+          if [[ -f docs/calculator.js ]]; then files+=(calculator.js); fi
+          for file in "${files[@]}" index.html calculator.html report.html terminal-bench.html deepswe.html site.css benchmark-explorer.js data/terminal-bench-4-1.json data/deepswe-recovery.json fonts/IBMPlexSans-Regular.woff2 fonts/IBMPlexSans-Medium.woff2 fonts/IBMPlexSans-SemiBold.woff2 fonts/IBMPlexSans-Bold.woff2 fonts/IBMPlexMono-Regular.woff2 fonts/OFL.txt; do
             mkdir -p "$RUNNER_TEMP/live/$(dirname "$file")"
             curl --fail --silent --show-error --location --max-time 30 --retry 2 "https://fraware.github.io/cost-to-done/$file" --output "$RUNNER_TEMP/live/$file"
             cmp "docs/$file" "$RUNNER_TEMP/live/$file"

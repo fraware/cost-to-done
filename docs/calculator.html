@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cost of Finished Work · Cost to Done</title>
+<title>Compare retry costs · Cost to Done</title>
 <link rel="stylesheet" href="site.css">
 <style>
 .calculator-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -28,92 +28,24 @@
 .summary code{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:850px){.panel{grid-template-columns:repeat(3,minmax(0,1fr))}.name,.result{grid-column:1/-1}.result{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}}
 @media(max-width:520px){.panel{grid-template-columns:1fr 1fr;gap:13px}.summary{grid-template-columns:1fr}.calculator-toolbar label{flex-wrap:wrap}}
+#floor{width:7em;padding:8px;border:1px solid var(--strong-line);border-radius:5px}
+[aria-invalid=true]{outline:2px solid currentColor}
+.field small,#floor-error,#message{font-size:13px;display:block}
+.result{overflow-wrap:anywhere}
+button:disabled{opacity:.55;cursor:default}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><nav class="container site-nav" aria-label="Main navigation"><a class="brand" href="./">Cost to Done</a><div class="nav-links"><a href="index.html#use">Quick start</a><a href="index.html#pilot">Evidence</a><a href="calculator.html" aria-current="page">Calculator</a><a class="github" href="https://github.com/fraware/cost-to-done">GitHub</a></div></nav></header>
 <main class="container" id="main">
-<div class="page-title"><h1>Cost calculator</h1><p class="lead">Compare expected expenditure per verified completion. Adjust the cost and success probability of each attempt, including retries.</p></div>
-<div class="notice">Hypothetical assumptions only. No provider prices or measured model results.</div><p id="insight" class="insight" aria-live="polite"></p>
-<div class="calculator-toolbar"><label for="max">Maximum attempts per task <select id="max"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label><button id="reset" class="button" type="button">Reset assumptions</button></div>
+<div class="page-title"><h1>Cost calculator</h1><p class="lead">Set a completion target, then compare the expected cost of three retry strategies.</p></div>
+<div class="notice">Hypothetical assumptions only. Enter your own prices and conditional probabilities. Shared links include all numeric inputs.</div><p id="insight" class="insight" aria-live="polite"></p>
+<div class="calculator-toolbar"><label for="max">Maximum attempts per task <select id="max"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label>
+<div><label for="floor">Minimum completion (%) <input id="floor" type="number" step="any" min="0" max="100" data-digits="4" value="0" required aria-describedby="floor-error"></label><small id="floor-error"></small></div>
+<button id="share" type="button" class="button primary">Copy scenario link</button><button id="reset" class="button" type="button">Reset assumptions</button></div>
+<p id="message" role="status"></p><noscript>Enable JavaScript for scenario calculations. The formula is below.</noscript>
 <div id="panels"></div>
-<div class="summary"><section><h2>What is being calculated?</h2><p>Each new attempt is paid for only if all earlier attempts failed. The model combines expected spending across all task starts with the probability of completing a task within the attempt limit. Dividing those quantities yields expected expenditure per verified success across a large batch of comparable tasks.</p></section><section><h2>Important assumption</h2><p>Success probabilities are your estimates. Subsequent attempts gain a fixed percentage-point improvement from feedback, with probabilities capped at 100%. The price per attempt is constant inside a configuration. No model performance is measured here. If each retry has identical independent success probability and price, changing the attempt limit changes completion probability but leaves the expected cost per success unchanged.</p><p><code>Cost / success = E[spend per task] / P(success)</code></p></section></div>
+<div class="summary"><section><h2>What is being calculated?</h2><p>Each new attempt is paid for only if all earlier attempts failed. The model combines expected spending across all task starts with the probability of completing a task within the attempt limit. Dividing those quantities yields expected expenditure per verified success across a large batch of comparable tasks.</p></section><section><h2>Important assumption</h2><p>Success probabilities are your estimates. Each retry changes the conditional chance of success by the same number of percentage points (pp), bounded by 0% and 100%. For example, 40% with +5 pp becomes 45% on the second attempt if the first fails. The price per attempt is constant inside a configuration. No model performance is measured here. If each retry has identical independent success probability and price, changing the attempt limit changes completion probability but leaves the expected cost per success unchanged.</p><p><code>Cost / success = E[spend per task] / P(success)</code></p></section></div>
 </main><footer class="container site-footer"><span>Cost to Done · Scenario calculator</span><span>Scenario projections are not benchmark observations.</span></footer>
-<script>
-'use strict';
-// This calculator is independent of the report analyzer; assumptions here are
-// explicitly hypothetical and are never presented as provider billing data.
-const DEFAULTS = [
- {name:'Setup A',cost:'0.05',success:'10',delta:'0'},
- {name:'Setup B',cost:'0.16',success:'65',delta:'5'},
- {name:'Setup C',cost:'0.60',success:'92',delta:'0'},
-];
-const container=document.getElementById('panels');
-const escapeText=(value)=>{const node=document.createElement('span');node.textContent=value;return node.innerHTML;};
-const normalize=(value,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(value))?Number(value):min));
-const money=value=>Number.isFinite(value)?'$'+value.toFixed(value<1?4:2):'Unavailable';
-function expectedOutcome(cost,first,improve,attempts){
- let reach=1,expectedCost=0,expectedAttempts=0;
- for(let j=0;j<attempts;j++){
-   expectedCost+=reach*cost;
-   expectedAttempts+=reach;
-   const p=Math.min(1,Math.max(0,first+j*improve));
-   reach*=1-p;
- }
- const completion=1-reach;
- return {completion,costPerSuccess:completion>0?expectedCost/completion:Infinity,expectedCost,expectedAttempts};
-}
-function build(){
- container.replaceChildren();
- DEFAULTS.forEach((d,i)=>{
-   const row=document.createElement('section');row.className='panel';row.dataset.index=String(i);
-   const name=document.createElement('div');name.className='name';name.innerHTML=`<b>${escapeText(d.name)}</b><span>User-defined scenario</span>`;
-   row.appendChild(name);
-   for(const field of [{key:'cost',label:'Cost per attempt ($)',step:'0.01',min:'0',max:'1000000'},
-                       {key:'success',label:'First pass probability (%)',step:'1',min:'0',max:'100'},
-                       {key:'delta',label:'Retry improvement (pp)',step:'1',min:'-100',max:'100'}]){
-     const wrapper=document.createElement('div');wrapper.className='field';
-     const label=document.createElement('label');label.htmlFor=`f-${i}-${field.key}`;label.textContent=field.label;
-     const input=document.createElement('input');input.type='number';input.id=label.htmlFor;input.dataset.key=field.key;
-     input.value=d[field.key];input.step=field.step;input.min=field.min;input.max=field.max;
-     input.addEventListener('input',update);wrapper.append(label,input);row.appendChild(wrapper);
-   }
-   const outcome=document.createElement('div');outcome.className='result';row.append(outcome);
-   container.appendChild(row);
- });
- update();
-}
-function update(){
- const max=Number(document.getElementById('max').value);
- let best=Infinity,bestRow=null;
- for(const row of container.querySelectorAll('.panel')){
-  const values={};for(const el of row.querySelectorAll('input'))values[el.dataset.key]=el.value;
-  const cost=normalize(values.cost,0,1000000);
-  const p=normalize(values.success,0,100)/100;
-  const delta=normalize(values.delta,-100,100)/100;
-  const outcome=expectedOutcome(cost,p,delta,max);
-  const result=row.querySelector('.result');result.replaceChildren();
-  const label=document.createElement('small');label.textContent='Expected cost / completion';
-  const strong=document.createElement('strong');strong.textContent=money(outcome.costPerSuccess);
-  const other=document.createElement('span');other.className='detail';other.textContent=`${(outcome.completion*100).toFixed(1)}% completed · ${money(outcome.expectedCost)} / start`;
-  result.append(label,strong,other);
-  row.classList.remove('winner');
-  if(outcome.costPerSuccess<best){best=outcome.costPerSuccess;bestRow=row;}
- }
- if(bestRow){
-  bestRow.classList.add('winner');
-  const selected=DEFAULTS[Number(bestRow.dataset.index)].name;
-  const cheapestAttempt=Math.min(...[...container.querySelectorAll('.panel')].map(row=>normalize(row.querySelector('[data-key="cost"]').value,0,1000000)));
-  const selectedAttempt=normalize(bestRow.querySelector('[data-key="cost"]').value,0,1000000);
-  document.getElementById('insight').textContent=selectedAttempt>cheapestAttempt
-   ? `${selected} currently has the lowest expected cost per verified completion, despite a higher attempt price.`
-   : `${selected} currently has the lowest expected cost per verified completion under these assumptions.`;
- } else {
-  document.getElementById('insight').textContent='No configuration has a nonzero completion probability. Cost per verified completion is undefined.';
- }
-}
-document.getElementById('max').addEventListener('change',update);
-document.getElementById('reset').addEventListener('click',()=>{document.getElementById('max').value='3';build();});
-build();
-</script>
+<script src="calculator.js"></script>
 </body></html>

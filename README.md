@@ -6,7 +6,7 @@ Compare coding agents by **cost per successful task**. Count what you spent on f
 
 ## What did a successful Terminal-Bench trial cost?
 
-Two Terminal-Bench 4.1 submissions recorded nearly the same number of successes. Their reported inference costs per success differed by a factor of four.
+Two Codex submissions recorded nearly the same number of successes. One reported about four times the inference cost per success. [Inspect these two records](https://fraware.github.io/cost-to-done/terminal-bench.html?q=gpt-6.2&agent=codex#records).
 
 | Configuration | Accepted trials | Reported spend | Per success |
 | --- | ---: | ---: | ---: |
@@ -43,6 +43,10 @@ cost-to-done compare-harbor \
 ```
 
 Replace the example paths with your own completed jobs. The comparison checks matching task identifiers and checksums and shows verifier outcomes, elapsed time and available agent-reported cost estimates. Missing costs stay unavailable. See [matched Harbor comparison](docs/compare-harbor.md).
+
+### Did the same tasks pass?
+
+Two setups that each pass 80 of 100 tasks might share as few as 60 successful tasks. The [source checkout](docs/getting-started.md) adds an overlap table for every pair of jobs and a machine-readable cost per recorded pass. The published v0.1.0 wheel has the earlier comparison. [See the worked example](docs/compare-harbor.md#reading-a-comparison).
 
 ## DeepSWE recovery accounting
 

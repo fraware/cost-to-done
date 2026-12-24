@@ -9,7 +9,7 @@ const out = process.env.CTD_SCREENSHOTS || 'website-screenshots';
 
 async function main() {
   fs.mkdirSync(out, {recursive:true});
-  const browser = await chromium.launch({headless:true});
+  const browser = await chromium.launch({headless:true, executablePath:process.env.CTD_CHROMIUM});
   try {
     for (const [label, viewport] of [
       ['desktop', {width:1440,height:1000}],
@@ -61,16 +61,67 @@ async function main() {
           for(const id of ['use','pilot','replay','method','repository']) assert.equal(await page.locator('#'+id).count(),1);
           assert.equal(await page.locator('#pilot table tbody tr').count(),4);
           assert.ok((await page.locator('#pilot').innerText()).includes('$0.003234'));
-          assert.ok((await page.locator('.evidence-panel').innerText()).includes('3.88×'));
+          assert.ok((await page.locator('#pilot').innerText()).includes('3.88×'));
+          const copy = page.locator('.copy-commands').first();
+          await copy.click();
+          await page.locator('.code-panel [role=status]').first().waitFor();
+          const link = await page.locator('.evidence-panel a').getAttribute('href');
+          const evidence = await context.newPage();
+          await evidence.goto(new URL(link, page.url()).href);
+          await evidence.locator('#benchmark-filters').waitFor();
+          const rows = evidence.locator('#external-results tbody tr:visible');
+          assert.equal(await rows.count(), 2);
+          for (const row of await rows.all()) {
+            const cells = await row.locator('td').allTextContents();
+            const chart = page.locator('.chart-row').filter({hasText:cells.at(-3)});
+            assert.ok((await chart.innerText()).includes(cells.at(-1)));
+          }
+          await evidence.goto(base+'/terminal-bench.html?q=gpt-6.2&agent=missing');
+          await evidence.locator('#benchmark-filters').waitFor();
+          assert.equal(await rows.count(), 32);
+          assert.match(await evidence.locator('#benchmark-filter-status').innerText(), /Invalid/);
+          await evidence.close();
+          await page.reload({waitUntil:'networkidle'});
           await page.getByRole('link',{name:'Get started',exact:true}).click();
           assert.ok(page.url().endsWith('#use'));
           await page.evaluate(()=>window.scrollTo(0,0));
         } else if(file==='calculator.html'){
           assert.equal(await page.locator('.panel').count(),3);
           const first = page.locator('#f-0-cost');
+          const winners = page.locator('.winner');
+          const floor = page.locator('#floor');
+          for (const value of ['', '-1', '1000001', '0.000000001']) {
+            await first.fill(value);
+            assert.equal(await winners.count(), 0);
+            assert.ok(await page.locator('#share').isDisabled());
+          }
+          await first.fill('0.00000001');
+          assert.equal(await page.locator('.result strong').first().innerText(), '<$0.0001');
           await first.fill('0');
           assert.ok((await page.locator('.panel').first().innerText()).includes('$0.0000'));
           await page.locator('#max').selectOption('1');
+          await first.fill('0.05');
+          await page.locator('#f-1-cost').fill('0.325');
+          assert.equal(await winners.count(), 2); // 0.05/0.1 = 0.325/0.65
+          await floor.fill('80');
+          assert.equal(await winners.getAttribute('aria-label'), 'Setup C');
+          await page.locator('#share').click();
+          assert.ok(page.url().includes('#v1='));
+          await page.reload();
+          assert.equal(await floor.inputValue(), '80');
+          assert.equal(await page.locator('#f-1-cost').inputValue(), '0.325');
+          await floor.fill('100');
+          assert.equal(await winners.count(), 0);
+          await floor.fill('0');
+          for (let i=0; i<3; i++) await page.locator('#f-'+i+'-success').fill('0');
+          assert.equal(await winners.count(), 0);
+          assert.equal(await page.getByText('Undefined',{exact:true}).count(), 3);
+          await page.locator('#max').selectOption('2');
+          assert.equal(await winners.getAttribute('aria-label'), 'Setup B');
+          assert.equal(await winners.locator('strong').innerText(), '$13.00');
+          await page.goto(base+'/calculator.html#v1=bad');
+          await page.getByText(/Invalid scenario/).waitFor();
+          assert.equal(await first.inputValue(),'0.05');
           await page.locator('#reset').click();
           assert.equal(await first.inputValue(),'0.05');
           assert.equal(await page.locator('#max').inputValue(),'3');

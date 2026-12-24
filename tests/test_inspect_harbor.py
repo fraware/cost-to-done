@@ -37,6 +37,17 @@ class InspectHarborTests(unittest.TestCase):
         self.assertEqual(trial["cost_status"], "unavailable")
         self.assertEqual(len(trial["raw_result_sha256"]), 64)
 
+    def test_partial_steps_are_unpriced_and_malformed_steps_fail_cleanly(self):
+        raw = json.loads(self.path.read_text())
+        raw.pop("agent_result")
+        raw["step_results"] = [{"agent_result": {"cost_usd": "0.1"}}, {}]
+        self.path.write_text(json.dumps(raw))
+        self.assertIsNone(inspect_harbor_job(self.root)["trials"][0]["agent_reported_cost_usd"])
+        raw["step_results"].append(None)
+        self.path.write_text(json.dumps(raw))
+        with self.assertRaises(ReceiptError):
+            inspect_harbor_job(self.root)
+
     def test_incomplete_job_explicit(self):
         (self.root / "result.json").write_text(json.dumps({"n_total_trials": 2}))
         self.assertFalse(inspect_harbor_job(self.root)["complete"])
