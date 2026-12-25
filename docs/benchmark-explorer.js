@@ -82,11 +82,19 @@
     }
 
     const params = new URL(window.location.href).searchParams;
+    // A number input silently clears malformed strings. Reject the entire
+    // filter set if any requested constraint could not be restored.
+    let invalidLink = false;
     for (const [key, input] of Object.entries(fields)) {
-      if (params.has(key)) input.value = params.get(key).slice(0, 100);
+      if (!params.has(key)) continue;
+      const value = params.get(key);
+      input.value = value;
+      if (value.length > 100 || input.value !== value || params.getAll(key).length !== 1) {
+        invalidLink = true;
+      }
     }
-    // Invalid or unknown share-link parameters fall back to the full table.
-    if (settings() === null) form.reset();
+    invalidLink ||= settings() === null;
+    if (invalidLink) form.reset();
     form.hidden = false;
     status.hidden = false;
     form.addEventListener("submit", event => event.preventDefault());
@@ -123,6 +131,7 @@
       }
     });
     apply();
+    if (invalidLink) status.textContent = "Invalid filter link. Showing all original records.";
   }
 
   initialize().catch(() => {

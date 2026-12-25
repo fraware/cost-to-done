@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Which tasks did both agents solve? · Cost to Done</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="compare.css">
+<script defer src="data/overlap.js"></script>
+<script defer src="compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><nav class="container site-nav" aria-label="Main navigation">
+<a class="brand" href="./">Cost to Done</a>
+<div class="nav-links"><a href="compare.html" aria-current="page">Compare</a><a href="calculator.html">Calculator</a><a href="terminal-bench.html">Evidence</a><a href="https://github.com/fraware/cost-to-done">GitHub</a></div>
+</nav></header>
+<main id="main" class="container">
+<div class="page-title"><h1>Which tasks did both agents solve?</h1>
+<p class="lead">Compare individual outcomes across two runs. Select a group to inspect the tasks behind the totals.</p></div>
+<noscript>Enable JavaScript for local analysis.</noscript>
+<section aria-label="Comparison source">
+<div class="controls">
+<label>Public example<select id="example"><option value="23">SWE-agent · Claude 3 Opus vs GPT-4</option>
+<option value="01">RAG · Claude 3 Opus vs GPT-4</option>
+<option value="02">Claude 3 Opus · RAG vs SWE-agent</option>
+<option value="13">GPT-4 · RAG vs SWE-agent</option>
+<option value="03">RAG Claude 3 Opus vs SWE-agent GPT-4</option>
+<option value="12">RAG GPT-4 vs SWE-agent Claude 3 Opus</option>
+<option value="demo">Synthetic · cost and failure example</option></select></label>
+<button class="button primary" id="open">Import local runs</button>
+<button class="button" id="export">Export comparison</button>
+</div>
+<div id="imports" hidden>
+<p>Choose two complete Harbor job folders, or open a Cost to Done comparison JSON file from this page or the Inspect AI adapter. Files stay in this tab. The page reads Harbor result files only.</p>
+<div class="controls">
+<label>Left job<input type="file" id="left" webkitdirectory multiple></label>
+<label>Right job<input type="file" id="right" webkitdirectory multiple></label>
+<label>Comparison JSON<input type="file" id="bundle" accept=".json"></label>
+</div>
+<p class="micro">One trial per task, up to 2,000 tasks per job. Match task names and checksums. Inspect users should run <code>cost-to-done compare-inspect</code> first. <a href="https://github.com/fraware/cost-to-done/blob/main/docs/comparison.md">Import guide</a></p>
+<button class="button" id="clear">Clear files and restore example</button>
+</div>
+<p id="status" role="status"></p>
+</section>
+<section id="results" hidden aria-labelledby="origin">
+<h2 id="origin"></h2>
+<p id="scope"></p>
+<div id="summary" class="table-scroll" tabindex="0" role="region" aria-label="Run totals"></div>
+<p id="interpretation"></p>
+<div class="groups" id="groups" role="group" aria-label="Filter by outcome"></div>
+<div id="matrix" aria-hidden="true"></div>
+<div class="controls"><label>Find a task<input id="search" type="search" placeholder="Task ID" maxlength="256"></label><span id="count" role="status"></span>
+<button class="button" id="prev">Previous</button><button class="button" id="next">Next</button></div>
+<div id="details" class="table-scroll" role="region" aria-label="Individual task outcomes" tabindex="0"></div>
+<p class="micro">Exports include every task ID, outcome, available cost and supplied fingerprint. Filters affect only the view. Review exports before sharing. Inputs are supplied evidence. No independent execution or invoice verification.</p>
+</section>
+<section class="section" id="method">
+<h2>How to read the comparison</h2>
+<p>The public examples use four historical SWE-bench Verified reports dated April 2, 2024. The 500 squares represent the union of their task IDs. Missing IDs and contradictory generation records are marked unknown. “Unresolved” means the publisher did not list the ID as resolved. These reports provide no trial costs.</p>
+<p>For local jobs, spend includes failures and infrastructure errors. One missing charge withholds the total and the cost per pass. A zero pass count makes the ratio undefined. The error group takes precedence over either side’s result.</p>
+<a href="https://github.com/fraware/cost-to-done/blob/main/docs/overlap-study.md">Study methods, limitations and reproduction</a>
+</section>
+</main>
+<footer class="container site-footer">Cost to Done · Local comparison · No analytics</footer>
+</body></html>

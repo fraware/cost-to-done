@@ -12,7 +12,7 @@ import json
 import math
 import os
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 from html import escape
 from pathlib import Path
 from typing import Any, Sequence
@@ -148,12 +148,23 @@ def compare_harbor_jobs(specs: Sequence[str]) -> dict[str, Any]:
         rows_by_job.append(keyed)
         amounts = [_cost(item["cost_usd"]) for item in keyed.values()]
         all_priced = all(value is not None for value in amounts)
-        total = sum((value for value in amounts if value is not None), Decimal(0))
+        passed = sum(item["outcome"] == "pass" for item in keyed.values())
+        # Harbor quantizes to 12 places. Allow 2,000 terms plus guard digits
+        # and retain 18 fractional places even for a single tiny charge.
+        with localcontext() as ctx:
+            ctx.prec = 48
+            total = sum((value for value in amounts if value is not None), Decimal(0))
+            per_pass = None
+            if all_priced and passed:
+                per_pass = format(total / passed, ".18f").rstrip("0").rstrip(".")
+        state = "no_passes" if not passed else "available" if all_priced else "missing_costs"
         configurations.append({
             "name": name,
             "job": path.name,
             "trials": len(keyed),
-            "passed": sum(item["outcome"] == "pass" for item in keyed.values()),
+            "passed": passed,
+            "estimated_usd_per_recorded_pass": per_pass,
+            "estimate_status": state,
             "failed": sum(item["outcome"] == "fail" for item in keyed.values()),
             "infrastructure_errors": sum(item["outcome"] == "infrastructure_error" for item in keyed.values()),
             "missing_costs": sum(value is None for value in amounts),
@@ -220,31 +231,58 @@ def render_harbor_comparison(summary: dict[str, Any], *, title: str = "Harbor co
                     f"{_text(task['task_checksum'][:16])}…</small></th>{''.join(cells)}</tr>")
     cards = []
     for config in summary["configurations"]:
+        ratio = ("Undefined" if config["estimate_status"] == "no_passes"
+                 else _amount(config["estimated_usd_per_recorded_pass"]))
         cards.append(f"<div class='card'><span>{_text(config['name'])}</span>"
-                     f"<strong>{config['passed']} / {config['trials']}</strong>"
-                     f"<small>Harbor-recorded passes</small>"
+                     f"<strong>{ratio}</strong>"
+                     f"<small>Estimated USD per recorded pass</small>"
+                     f"<p>{config['passed']} / {config['trials']} Harbor-recorded passes</p>"
+                     f"<small>{config['failed']} failed · {config['infrastructure_errors']} infrastructure errors</small>"
                      f"<p>{_amount(config['total_agent_reported_estimate_usd'])}"
                      f" <small>estimated total · {config['missing_costs']} missing</small></p></div>")
+    # Show the overlap hidden by equal aggregate pass counts.
+    pairs = []
+    for i, left in enumerate(summary["configurations"]):
+        for j in range(i + 1, len(summary["configurations"])):
+            right = summary["configurations"][j]
+            counts = [0] * 5
+            for task in summary["tasks"]:
+                obs = task["observations"]
+                a, b = obs[i]["outcome"], obs[j]["outcome"]
+                if "infrastructure_error" in (a, b):
+                    counts[4] += 1
+                else:
+                    counts[2 * (a == "fail") + (b == "fail")] += 1
+            cells = "".join(f"<td>{value}</td>" for value in counts)
+            pairs.append(f"<tr><th scope='row'>{_text(left['name'])} / {_text(right['name'])}</th>{cells}</tr>")
     notes = "".join(f"<li>{_text(note)}</li>" for note in summary["warnings"])
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>{_text(title)} — Cost to Done</title>
 <style>
-:root{{--paper:#f8f7f3;--ink:#171918;--muted:#565e5a;--line:#c4c7c0;--blue:#1c4e62}}
+:root{{--paper:#fff;--ink:#171918;--muted:#565e5a;--line:#c4c7c0;--blue:#1c4e62}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif}}
-main{{max-width:1360px;margin:auto;padding:42px clamp(20px,4vw,64px) 72px}}
+main{{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;max-width:1360px;margin:auto;padding:42px clamp(20px,4vw,64px) 72px}}
 header{{border-bottom:2px solid var(--ink);padding-bottom:20px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}}
 .brand,.tag,th,code,small{{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}}.brand{{font-size:14px;font-weight:750;letter-spacing:.01em}}
-.tag{{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}}h1{{font:normal clamp(38px,5vw,68px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:58px 0 18px}}
+.tag{{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}}h1{{font:600 clamp(24px,3vw,34px)/1.2 system-ui;letter-spacing:-.05em;margin:58px 0 18px}}
 .lead{{max-width:790px;color:var(--muted);margin:0 0 36px}}.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
-.card{{padding:22px 18px 15px 0}}.card+.card{{border-left:1px solid var(--line);padding-left:18px}}.card>span{{display:block;font-weight:700;font-size:13px}}.card strong{{display:block;font:normal 43px Georgia,serif;margin:12px 0 0}}.card small{{color:var(--muted);font-size:11px}}.card p{{margin:14px 0 0;font-family:ui-monospace,monospace;font-size:15px}}
-section{{margin-top:60px}}h2{{font:normal 31px Georgia,serif;margin:0 0 16px}}.scroll{{overflow:auto;border-top:2px solid var(--ink)}}table{{border-collapse:collapse;width:100%;min-width:780px}}th,td{{text-align:left;padding:17px;border-bottom:1px solid var(--line);vertical-align:top}}thead th{{font-size:11px;text-transform:uppercase;letter-spacing:.04em}}tbody th{{font-size:13px;max-width:320px;overflow-wrap:anywhere}}tbody th small{{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:8px}}.result{{display:block;font-size:12px}}
+.card{{padding:22px 18px 15px 0}}.card+.card{{border-left:1px solid var(--line);padding-left:18px}}.card>span{{display:block;font-weight:700;font-size:13px}}.card strong{{display:block;font:600 21px system-ui;margin:12px 0 0}}.card small{{color:var(--muted);font-size:11px}}.card p{{margin:14px 0 0;font-family:ui-monospace,monospace;font-size:15px}}
+section{{margin-top:60px}}h2{{font:600 21px system-ui;margin:0 0 16px}}.scroll{{overflow:auto;border-top:2px solid var(--ink)}}table{{border-collapse:collapse;width:100%;min-width:780px}}th,td{{text-align:left;padding:17px;border-bottom:1px solid var(--line);vertical-align:top}}thead th{{font-size:11px;text-transform:uppercase;letter-spacing:.04em}}tbody th{{font-size:13px;max-width:320px;overflow-wrap:anywhere}}tbody th small{{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:8px}}.result{{display:block;font-size:12px}}
 .minor,td code{{display:block;font-size:11px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}}ul{{padding-left:22px;max-width:910px}}li{{margin:8px 0}}footer{{margin-top:70px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:11px}}
-@media(max-width:650px){{.card+.card{{border-left:0;padding-left:0}}.cards{{grid-template-columns:1fr 1fr}}main{{padding-top:20px}}}}
+@media(max-width:650px){{.card+.card{{border-left:0;padding-left:0}}.cards{{grid-template-columns:1fr}}main{{padding-top:20px}}}}
 </style></head><body><main><header><div class="brand">COST TO DONE / HARBOR</div><div class="tag">DESCRIPTIVE OBSERVATIONS · NO RANKING</div></header>
 <h1>{_text(title)}</h1><p class="lead">Identical Harbor task identifiers and task checksums are checked before comparison. Outcomes and cost estimates are as recorded by Harbor. This report is not independent verification or a provider-billing statement.</p>
 <div class="cards">{''.join(cards)}</div>
-<section><h2>Same work, side by side</h2><div class="scroll"><table><thead><tr><th scope='col'>Task</th>{heads}</tr></thead><tbody>{''.join(body)}</tbody></table></div></section>
+<p class="lead">Total estimated spend includes failed trials and infrastructure errors. Divide by recorded passes.
+Missing costs make spend unavailable. With zero passes the ratio is undefined.</p>
+<section><h2>Did the same tasks pass?</h2>
+<p class="lead">Each task appears once per pair. An infrastructure error on either side takes precedence.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Paired outcomes"><table><thead><tr>
+<th scope="col">Left / right</th><th scope="col">Both passed</th><th scope="col">Left only</th>
+<th scope="col">Right only</th><th scope="col">Both failed</th><th scope="col">Infrastructure error</th>
+</tr></thead><tbody>{''.join(pairs)}</tbody></table></div></section>
+<section><h2>Same work, side by side</h2><div class="scroll" role="region" tabindex="0" aria-label="Task outcomes"><table><thead><tr><th scope='col'>Task</th>{heads}</tr></thead><tbody>{''.join(body)}</tbody></table></div></section>
 <section><h2>Limits of interpretation</h2><ul>{notes}</ul></section><footer>Generated locally · No external fonts, scripts, analytics or network calls · Raw trial files retained unchanged</footer>
 </main></body></html>"""
 
@@ -272,6 +310,12 @@ def write_harbor_comparison(specs: Sequence[str], output: Path, *, title: str = 
         "output": str(path),
         "sha256": hashlib.sha256(data).hexdigest(),
         "task_count": len(summary["tasks"]),
+        "estimates": [
+            {key: config[key] for key in ("name", "trials", "passed", "failed", "infrastructure_errors",
+                                          "missing_costs", "total_agent_reported_estimate_usd",
+                                          "estimated_usd_per_recorded_pass", "estimate_status")}
+            for config in summary["configurations"]
+        ],
         "configuration_count": len(summary["configurations"]),
         "eligible_for_ranking": False,
         "independent_verifier_audit": False,

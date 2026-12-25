@@ -6,6 +6,8 @@ Choose a workflow according to the evidence you already have. Local reports need
 
 | Goal | Guide |
 | --- | --- |
+| Compare local runs in the browser or import Inspect AI | [Comparison guide](comparison.md) |
+| Reconstruct the SWE-bench overlap study | [Study](overlap-study.md) |
 | Install and generate a report | [Getting started](getting-started.md) |
 | Compare existing Harbor jobs | [Matched Harbor comparison](compare-harbor.md) |
 | Inspect one Harbor job | [Direct Harbor report](direct-harbor-report.md) |

@@ -1,19 +1,42 @@
 # Cost to Done
 
-**The cheapest AI model might be the most expensive way to finish your work.**
+Compare coding agents by **cost per successful task**. Count what you spent on failed attempts, too.
 
-Compare the cost of completing the same coding tasks with different AI agent configurations. Import existing Harbor results or structured trial receipts, retain expenditure on failed attempts, and generate a local HTML report. Missing costs stay unavailable.
+[Compare two runs locally](https://fraware.github.io/cost-to-done/compare.html) · [Try the browser calculator](https://fraware.github.io/cost-to-done/calculator.html) · [Compare existing Harbor jobs](docs/compare-harbor.md) · [View a synthetic report](https://fraware.github.io/cost-to-done/report.html) · [Documentation](docs/README.md)
 
-[Try the browser calculator](https://fraware.github.io/cost-to-done/calculator.html) · [View a synthetic sample report](https://fraware.github.io/cost-to-done/report.html) · [Explore Terminal-Bench evidence](https://fraware.github.io/cost-to-done/terminal-bench.html) · [Documentation](docs/README.md)
+## Did the same tasks pass?
+
+Two historical SWE-agent submissions shared 58 resolutions on 492 comparable SWE-bench Verified IDs. Claude 3 Opus alone resolved 21 and GPT-4 alone resolved 54. Eight IDs had missing or contradictory records. These reports support an outcome comparison only.
+
+[![Explore 492 comparable tasks and eight uncertain records](docs/launch-media/overlap.png)](https://fraware.github.io/cost-to-done/compare.html)
+
+[Study and replication](docs/overlap-study.md) · [Local Harbor and Inspect AI guide](docs/comparison.md) · [Watch the demonstration](docs/launch-media/compare.mp4)
+
+## What did a successful Terminal-Bench trial cost?
+
+Two Codex submissions recorded nearly the same number of successes. One reported about four times the inference cost per success. [Inspect these two records](https://fraware.github.io/cost-to-done/terminal-bench.html?q=gpt-6.2&agent=codex#records).
+
+| Configuration | Accepted trials | Reported spend | Per success |
+| --- | ---: | ---: | ---: |
+| GPT-6.2 Sol / Codex | 203/330 | $349.16 | $1.72 |
+| GPT-6.2 Astra / Codex | 205/330 | $1,409.14 | $6.87 |
+
+Divide each submission’s total reported inference spend by its accepted trial count. The first row works out to $349.16 ÷ 203, or $1.72. Missing costs stay unavailable.
+
+These figures come from third-party aggregates. Cost coverage and retry histories are unverified. The comparison describes these two submissions and establishes no general model ranking.
+
+[Explore all 32 submissions and 10,560 recorded trials](https://fraware.github.io/cost-to-done/terminal-bench.html) · [Reproduce the calculation](docs/terminal-bench-4-1.md)
 
 ## Quick start
 
-Install the [v0.1.0 alpha release](https://github.com/fraware/cost-to-done/releases/tag/v0.1.0). Python 3.11–3.13 on Linux is covered by CI. No API key, Docker or paid service is needed for this example. The package is not on PyPI.
+Import Harbor results or structured trial receipts to generate your own local HTML report.
+
+Install the [v0.2.0 alpha release](https://github.com/fraware/cost-to-done/releases/tag/v0.2.0). Python 3.11–3.13 on Linux is covered by CI. No API key, Docker or paid service is needed for this example. The package is not on PyPI.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install https://github.com/fraware/cost-to-done/releases/download/v0.1.0/cost_to_done-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/fraware/cost-to-done/releases/download/v0.2.0/cost_to_done-0.2.0-py3-none-any.whl
 cost-to-done demo --output demo.html
 ```
 
@@ -29,9 +52,11 @@ cost-to-done compare-harbor \
 
 Replace the example paths with your own completed jobs. The comparison checks matching task identifiers and checksums and shows verifier outcomes, elapsed time and available agent-reported cost estimates. Missing costs stay unavailable. See [matched Harbor comparison](docs/compare-harbor.md).
 
-## External benchmark analysis
+### Did the same tasks pass?
 
-[Terminal-Bench 4.1: reported inference cost per accepted trial](https://fraware.github.io/cost-to-done/terminal-bench.html). Recomputed from all 32 explicitly targeted 4.1 submission records at a pinned upstream commit, covering 10,560 recorded trials. GPT-6.2 Sol/Codex and GPT-6.2 Astra/Codex recorded 203/330 and 205/330 accepted trials, respectively, with reported inference expenditure per accepted trial of $1.72 and $6.87. The ratios use third-party reported aggregates with unverified cost coverage and retry history; they are not our own executions, invoices, or a model ranking. See [source and method](docs/terminal-bench-4-1.md).
+Two setups that each pass 80 of 100 tasks might share as few as 60 successful tasks. The [source checkout](docs/getting-started.md) adds an overlap table for every pair of jobs and a machine-readable cost per recorded pass. Both features ship in v0.2.0. [See the worked example](docs/compare-harbor.md#reading-a-comparison).
+
+## DeepSWE recovery accounting
 
 [DeepSWE recovery accounting](https://fraware.github.io/cost-to-done/deepswe.html). Reconstructed 339 assignment records across 113 shared task names from a pinned publisher export. Reason reports 165 final passes and $1,203.289086 total model spend; recovery spend is included. Codex expenditure is unavailable. No comparative cost ratio or paired task-digest verification. [Source and audit](docs/deepswe-recovery-audit.md).
 
@@ -74,7 +99,7 @@ The prepared task pins Git objects, staged file hashes and a Python runtime imag
 
 Run no-model controls on the defective starter and known correct reference using Harbor 0.27.0, Python 3.12 and Docker. Bind the resulting acceptance evidence with `qualify-repo-task`. Follow the [complete repository-task walkthrough](docs/repository-task.md).
 
-**Current boundary:** the external-task gateway and matched comparison have passed actual Harbor/Pi integration tests with a fictional provider. A fixed public synthetic pilot and a separately guarded four-task upstream development panel are available from source through explicitly authorized maintainer workflows. The upstream panel passed credential-free preflight and starter/reference capture-and-replay qualification; no paid results are claimed. These newer upstream audit workflows are available in the source checkout, not the v0.1.0 wheel. See [upstream controls and evidence review](docs/external-corpus-controls.md). Arbitrary paid repository execution is not enabled.
+**Current boundary:** the external-task gateway and matched comparison have passed actual Harbor/Pi integration tests with a fictional provider. A fixed public synthetic pilot and a separately guarded four-task upstream development panel are available from source through explicitly authorized maintainer workflows. The upstream panel passed credential-free preflight and starter/reference capture-and-replay qualification; no paid results are claimed. These upstream audit workflows run from the source checkout. See [upstream controls and evidence review](docs/external-corpus-controls.md). Arbitrary paid repository execution is not enabled.
 
 ## Choose the workflow you need
 

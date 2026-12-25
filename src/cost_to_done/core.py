@@ -151,11 +151,6 @@ def read_trials(path: str | Path) -> list[Trial]:
     return trials
 
 
-def _ratio(block: list[Trial]) -> float:
-    passed = sum(t.passed for t in block)
-    return float(sum((t.cost for t in block), Decimal("0")) / passed) if passed else math.inf
-
-
 def _paired_task_bootstrap(trials: list[Trial], configs: list[str], task_ids: list[str], draws: int = 2000) -> dict[str, tuple[float, float]]:
     """Percentile intervals from task-cluster bootstrap; infinity is unbounded.
 
@@ -165,13 +160,27 @@ def _paired_task_bootstrap(trials: list[Trial], configs: list[str], task_ids: li
     by_key: dict[tuple[str, str], list[Trial]] = defaultdict(list)
     for trial in trials:
         by_key[(trial.configuration_id, trial.task_id)].append(trial)
+    # A sampled task carries every replicate. Cache sufficient statistics
+    # once so each draw visits tasks, not each attempt of every replicate.
+    # Preserve the shared draw, seed and Decimal division across configurations.
+    totals = {}
+    for name in configs:
+        totals[name] = {}
+        for task in task_ids:
+            group = by_key[name, task]
+            totals[name][task] = (sum((trial.cost for trial in group), Decimal(0)),
+                                  sum(trial.passed for trial in group))
     samples = {name: [] for name in configs}
     rand = random.Random(20261120)
     for _ in range(draws):
         selected = rand.choices(task_ids, k=len(task_ids))
-        for name in configs:
-            observations = [t for task in selected for t in by_key[(name, task)]]
-            samples[name].append(_ratio(observations))
+        for name, stats in totals.items():
+            spend, passed = Decimal(0), 0
+            for task in selected:
+                cost, successes = stats[task]
+                spend += cost
+                passed += successes
+            samples[name].append(float(spend / passed) if passed else math.inf)
     intervals = {}
     for name, values in samples.items():
         values.sort()

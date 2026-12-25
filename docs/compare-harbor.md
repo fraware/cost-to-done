@@ -19,6 +19,22 @@ Use 2–8 named jobs. A name contains ASCII letters, digits, dots, hyphens or un
 
 **Task identity is checked strictly.** All jobs must contain exactly the same task identifiers, with an identical Harbor task checksum for each. A mismatch or incomplete job is an error, not an omitted comparison row. Harbor versions that generate different task checksums cannot be treated as equivalent here without separately validating and declaring their task definitions.
 
+## Reading a comparison
+
+Version 0.2.0 adds a cost breakdown and a table of shared outcomes. The published v0.1.0 wheel provides the earlier comparison.
+
+Suppose two jobs each pass 2 of 3 tasks. The first passes tasks A and B. The second passes B and C. The overlap table shows one shared pass and one unique pass on each side. An infrastructure error on either side places the task in its own category, even if the other side passed. Each task counts once per pair.
+
+If the first job reports $0.20 and $0.30 on the passes and $0.50 on the failure, the estimate is $1.00 / 2 = **$0.50 per recorded pass**. Reported charges for infrastructure errors count too. Use the same task set and inspect the errors before interpreting a cost difference.
+
+The command writes JSON to standard output. Each entry in `estimates` includes the counts, missing prices, total and `estimated_usd_per_recorded_pass` as a decimal string rounded to 18 fractional places, or `null`.
+
+| `estimate_status` | Interpretation |
+| --- | --- |
+| `available` | Every trial has a reported amount and at least one task passed. Explicit zero estimates count as reported. |
+| `missing_costs` | At least one task passed and one or more prices are missing. Both total and ratio are unavailable. |
+| `no_passes` | The ratio is undefined. The total is shown only when every price is present. |
+
 ## What the numbers mean
 
 - Pass, fail and infrastructure error are *Harbor-recorded* verifier outcomes. They have **not** been independently validated against a trusted verifier. The report shows the infrastructure error category separately.

@@ -1,0 +1,30 @@
+main {font-variant-numeric:tabular-nums}
+.controls {display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
+.controls label {display:grid;gap:5px;font-size:13px;font-weight:600;max-width:100%;min-width:0}
+.controls input,.controls select {background:white;border:1px solid #aaa;border-radius:4px;padding:8px;min-height:42px;font-size:15px;max-width:100%;min-width:0}
+.controls input[type=file] {width:290px;font-size:13px}
+button:disabled {opacity:.55;cursor:default}
+#status:not(:empty),#imports {background:#f6f6f6;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+#results {border-top:1px solid #bbb;padding:24px 0}
+#scope,#interpretation,#method p,#imports p {font-size:14px;margin:10px 0}
+#summary,#details {margin-top:16px}
+table {border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th {border-bottom:1px solid #ddd;padding:8px;white-space:nowrap}
+th:first-child {text-align:left;overflow-wrap:anywhere;white-space:normal;min-width:145px}
+.groups {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:22px 0 12px}
+.groups button {text-align:left;cursor:pointer;background:white;padding:8px;border:1px solid #ccc;font-size:13px}
+.groups button[aria-pressed=true] {border-color:#111;box-shadow:inset 0 -2px #111}
+.groups strong {display:block;font-weight:600;font-size:22px}
+.groups i {display:inline-block;width:10px;height:10px;margin-right:6px}
+#matrix {display:grid;grid-template-columns:repeat(50,1fr);gap:3px;margin:12px 0 22px}
+#matrix span {aspect-ratio:1.55;border-radius:1px}
+#matrix span.dim {opacity:.12}
+.g0 {background:#16191d}
+.g1 {background:#37629a}
+.g2 {background:repeating-linear-gradient(130deg,#708bab 0 3px,#eef4ff 3px 5px)}
+.g3 {background:#dadde1}
+.g4 {background:repeating-linear-gradient(45deg,#444 0 2px,#fff 2px 4px)}
+#count {margin-right:auto;font-size:14px;align-self:center}
+@media(max-width:800px){.groups{grid-template-columns:repeat(3,1fr)}#matrix{grid-template-columns:repeat(25,1fr)}}
+@media(max-width:440px){.groups{grid-template-columns:1fr 1fr}.controls input,.controls select{font-size:14px}}
+#imports code {font-family:inherit}

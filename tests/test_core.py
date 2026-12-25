@@ -28,6 +28,36 @@ def receipt(config: str, task: str, replicate: int = 1, *, cost="0.123456", resu
 
 
 class ReceiptTests(unittest.TestCase):
+    def test_shared_ranks_and_zero_width_bars(self):
+        for price in ["0", "0.001"]:
+            rows = [parse_trial(receipt(config, "one", cost=price)) for config in ("a", "b")]
+            html = render_html(analyze(rows), title="Ties")
+            self.assertEqual(html.count('<td class="position">1</td>'), 2)
+            if price == "0":
+                self.assertEqual(html.count("width:0.000000%"), 2)
+        failed = analyze([parse_trial(receipt("a", "one", result="fail"))])
+        self.assertIn("width:0.000000%", render_html(failed, title="No passes"))
+
+    def test_cached_bootstrap_matches_expanded_replicates(self):
+        import math
+        import random
+        from cost_to_done.core import _paired_task_bootstrap
+        tasks = list("abcde")
+        configs = ["x", "y"]
+        trials = [parse_trial(receipt(c, task, r, cost=f"0.{i+1}{r}",
+                                      result="pass" if (r+i) % 4 == 0 else "fail"))
+                  for c in configs for i, task in enumerate(tasks) for r in range(i+1)]
+        rng = random.Random(20261120)
+        samples = []
+        for _ in range(101):
+            expanded = [t for key in rng.choices(tasks, k=len(tasks))
+                        for t in trials if t.task_id == key and t.configuration_id == "x"]
+            passes = sum(t.passed for t in expanded)
+            samples.append(float(sum(t.cost for t in expanded) / passes) if passes else math.inf)
+        samples.sort()
+        self.assertEqual(_paired_task_bootstrap(trials, configs, tasks, 101),
+                         {c: (samples[2], samples[97]) for c in configs})
+
     def test_sum_paid_failures_before_pass(self):
         row = receipt("A", "task")
         row["attempts"] = [

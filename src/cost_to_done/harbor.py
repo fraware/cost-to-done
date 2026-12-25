@@ -46,19 +46,22 @@ def _elapsed(raw: dict[str, Any]) -> float:
         raise ReceiptError(f"invalid trial timestamps: {exc}") from exc
 
 
-def _agent_cost(raw: dict[str, Any]) -> Decimal:
-    """Read Harbor's reported cost, summing step contexts for multi-step tasks."""
+def _cost_contexts(raw: dict[str, Any]) -> list[Any]:
+    """Preserve every step, including steps with no reported cost."""
     if raw.get("agent_result") is not None:
-        contexts = [_object(raw["agent_result"], "agent_result")]
-    elif isinstance(raw.get("step_results"), list):
-        contexts = [
-            _object(step["agent_result"], "step agent_result")
-            for step in raw["step_results"]
-            if isinstance(step, dict) and step.get("agent_result") is not None
-        ]
-    else:
-        contexts = []
-    if not contexts:
+        return [_object(raw["agent_result"], "agent_result")]
+    steps = raw.get("step_results")
+    if steps is None:
+        return []
+    if not isinstance(steps, list):
+        raise ReceiptError("step_results must be a list")
+    return [_object(step, "Harbor step").get("agent_result") for step in steps]
+
+
+def _agent_cost(raw: dict[str, Any]) -> Decimal:
+    """Sum only complete step costs. Partial charges understate expenditure."""
+    contexts = _cost_contexts(raw)
+    if not contexts or any(not isinstance(item, dict) for item in contexts):
         raise ReceiptError("missing agent_result cost: do not interpret as zero")
     amount = Decimal(0)
     for context in contexts:
@@ -154,10 +157,7 @@ def inspect_harbor_job(job_dir: Path, *, reward_key: str = "reward") -> dict[str
         model = agent.get("model_info")
         if model is not None:
             model = _object(model, "model_info")
-        contexts = (
-            [raw["agent_result"]] if raw.get("agent_result") is not None else
-            [step.get("agent_result") for step in raw.get("step_results") or []]
-        )
+        contexts = _cost_contexts(raw)
         has_cost = bool(contexts) and all(
             isinstance(context, dict) and context.get("cost_usd") is not None
             for context in contexts

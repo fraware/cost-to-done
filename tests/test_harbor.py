@@ -113,6 +113,15 @@ class ImportHarborTests(unittest.TestCase):
             write_harbor_receipts(self.root / "manifest.json", target)
         self.assertFalse(target.exists())
 
+    def test_partial_step_cost_cannot_be_imported(self):
+        self.result.pop("agent_result")
+        for missing in [{}, {"agent_result": None}, None]:
+            with self.subTest(missing=missing):
+                self.result["step_results"] = [{"agent_result": {"cost_usd": 0.1}}, missing]
+                self.save()
+                with self.assertRaises(ReceiptError):
+                    import_harbor(self.root / "manifest.json")
+
     def test_multi_step_cost_is_sum(self):
         self.result.pop("agent_result")
         self.result["step_results"] = [

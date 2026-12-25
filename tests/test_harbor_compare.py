@@ -67,7 +67,10 @@ class HarborComparisonTests(unittest.TestCase):
                          "--output", str(destination)])
         self.assertEqual(code, 0)
         self.assertTrue(destination.is_file())
-        self.assertFalse(json.loads(output.getvalue())["eligible_for_ranking"])
+        metadata = json.loads(output.getvalue())
+        self.assertFalse(metadata["eligible_for_ranking"])
+        self.assertEqual(metadata["estimates"][1]["estimated_usd_per_recorded_pass"], "0.6")
+        self.assertNotIn("job", metadata["estimates"][1])
 
     def test_matched_jobs_show_all_trials_and_refuse_ranking(self) -> None:
         report = self.compare()
@@ -79,6 +82,38 @@ class HarborComparisonTests(unittest.TestCase):
         self.assertFalse(report["provider_invoice_reconciled"])
         self.assertFalse(report["independent_verifier_audit"])
         self.assertEqual([x["task"] for x in report["tasks"]], ["task-1", "task-2"])
+
+    def test_equal_counts_can_hide_disjoint_successes(self):
+        report = self.compare()
+        a, b = report["configurations"]
+        self.assertEqual(a["estimated_usd_per_recorded_pass"], "0.123456789013")
+        self.assertEqual(b["estimated_usd_per_recorded_pass"], "0.6")
+        self.assertIn("small / large</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td>",
+                      render_harbor_comparison(report))
+
+    def test_zero_passes_retain_spend_and_infrastructure_errors(self):
+        self.snapshots[self.job_a]["trials"][0] = trial("task-1", outcome="infrastructure_error")
+        report = self.compare()
+        a = report["configurations"][0]
+        self.assertEqual(a["total_agent_reported_estimate_usd"], "0.123456789013")
+        self.assertEqual(a["estimate_status"], "no_passes")
+        self.assertIsNone(a["estimated_usd_per_recorded_pass"])
+        html = render_harbor_comparison(report)
+        self.assertIn("Undefined", html)
+        self.assertIn("small / large</th><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td>", html)
+
+    def test_tiny_charge_and_explicit_zero_are_distinct(self):
+        for job, charge in [(self.job_a, "0.000000000001"), (self.job_b, "0")]:
+            self.snapshots[job] = result(trial("one", cost=charge), trial("two", cost="0"))
+        a, b = self.compare()["configurations"]
+        self.assertEqual(a["estimated_usd_per_recorded_pass"], "0.0000000000005")
+        self.assertEqual(b["estimated_usd_per_recorded_pass"], "0")
+
+    def test_missing_price_even_on_failure_blocks_ratio(self):
+        self.snapshots[self.job_a]["trials"][1] = trial("task-2", outcome="fail", cost=None)
+        a = self.compare()["configurations"][0]
+        self.assertEqual(a["estimate_status"], "missing_costs")
+        self.assertIsNone(a["estimated_usd_per_recorded_pass"])
 
     def test_unpriced_trial_invalidates_full_total(self) -> None:
         self.snapshots[self.job_a]["trials"][1] = trial("task-2", cost=None)
