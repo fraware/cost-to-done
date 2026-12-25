@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+[Release notes](docs/release-v0.2.0.md) cover browser import, matched outcomes, the Inspect AI adapter, retry targets and stricter cost coverage.
+
 ## Unreleased
 
 - Direct installation from the published alpha wheel.

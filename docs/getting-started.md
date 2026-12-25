@@ -9,13 +9,13 @@ Python 3.11–3.13 is covered by the current Linux CI matrix. Use a virtual envi
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install https://github.com/fraware/cost-to-done/releases/download/v0.1.0/cost_to_done-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/fraware/cost-to-done/releases/download/v0.2.0/cost_to_done-0.2.0-py3-none-any.whl
 cost-to-done --help
 ```
 
 For Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. Windows installation and filesystem behavior are not currently qualified by CI.
 
-The [v0.1.0 alpha release](https://github.com/fraware/cost-to-done/releases/tag/v0.1.0) includes the wheel, source archive and SHA-256 manifest. To verify downloaded distributions, place them and `SHA256SUMS` in the same directory and run `sha256sum -c SHA256SUMS` on Linux. Both distributions passed installation tests outside the checkout. The project is not published on PyPI.
+The [v0.2.0 alpha release](https://github.com/fraware/cost-to-done/releases/tag/v0.2.0) includes the wheel, source archive and SHA-256 manifest. To verify downloaded distributions, place them and `SHA256SUMS` in the same directory and run `sha256sum -c SHA256SUMS` on Linux. Both distributions passed installation tests outside the checkout. The project is not published on PyPI.
 
 For development or to run the checkout-only experiment scripts:
 

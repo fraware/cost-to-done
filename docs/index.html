@@ -12,12 +12,15 @@
 <meta property="og:description" content="Compare local Harbor results, explore 32 Terminal-Bench submissions or test your assumptions about retries.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fraware.github.io/cost-to-done/">
+<meta property="og:image" content="https://fraware.github.io/cost-to-done/launch-media/overlap.png">
+<meta property="og:image:alt" content="Historical task overlap for two SWE-agent submissions on SWE-bench Verified">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><nav class="container site-nav" aria-label="Main navigation">
 <a class="brand" href="./" aria-current="page">Cost to Done</a>
-<div class="nav-links"><a href="#use">Quick start</a><a href="#pilot">Evidence</a><a href="terminal-bench.html">External analysis</a><a href="calculator.html">Calculator</a><a class="github" href="https://github.com/fraware/cost-to-done">GitHub</a></div>
+<div class="nav-links"><a href="#use">Quick start</a><a href="#pilot">Evidence</a><a href="terminal-bench.html">Terminal-Bench</a><a href="calculator.html">Calculator</a><a class="github" href="https://github.com/fraware/cost-to-done">GitHub</a></div>
 </nav></header>
 <main class="container" id="main">
 <section class="hero" aria-labelledby="hero-title">
@@ -25,7 +28,7 @@
 <p class="eyebrow">Open-source tools for coding agents</p>
 <h1 id="hero-title">What does completed AI work actually cost?</h1>
 <p class="lead">Add up what you spent on every attempt, including failures. Divide by the number of tasks that passed. Compare your Harbor jobs locally or explore the calculation here.</p>
-<div class="actions"><a class="button primary" href="calculator.html">Try the calculator</a><a class="button" href="#use">Get started</a></div>
+<div class="actions"><a class="button primary" href="compare.html">Compare two runs</a><a class="button" href="#use">Get started</a></div>
 <p class="micro">Runs locally. No account or API key needed for analysis. MIT licensed.</p>
 </div>
 <aside class="evidence-panel" aria-label="Two Terminal-Bench 4.1 submissions">
@@ -37,20 +40,25 @@
 </aside>
 </section>
 
+<section class="section" id="overlap">
+<div class="section-header"><h2>Did the same tasks pass?</h2><p>Historical SWE-bench Verified reports · 492 comparable IDs</p></div>
+<p>Two SWE-agent runs shared 58 resolutions. Claude 3 Opus alone resolved 21 tasks and GPT-4 alone resolved 54. Eight IDs had missing or conflicting records. The reports lack task-level costs.</p>
+<div class="section-links"><a href="compare.html">Explore all six pairs</a><a href="compare.html#import">Open local Harbor jobs</a><a href="calculator.html">Model retry costs</a></div>
+</section>
 <section class="section" id="use" aria-labelledby="use-title">
 <div class="section-header"><h2 id="use-title">Run a local comparison</h2><p>Python 3.11+. Offline inspection needs no provider credentials or Docker.</p></div>
 <div class="quick-grid">
 <div class="code-panel"><div class="code-head"><span>Install and explore</span><span>Synthetic demo</span></div><pre><code>python -m venv .venv
 source .venv/bin/activate
 python -m pip install \
-  https://github.com/fraware/cost-to-done/releases/download/v0.1.0/cost_to_done-0.1.0-py3-none-any.whl
+  https://github.com/fraware/cost-to-done/releases/download/v0.2.0/cost_to_done-0.2.0-py3-none-any.whl
 cost-to-done demo --output demo.html</code></pre><p class="code-foot">Open demo.html in your browser. On Windows use .venv\Scripts\activate. Choose a fresh output filename.</p></div>
 <div class="code-panel"><div class="code-head"><span>Compare two Harbor jobs</span><span>Existing results</span></div><pre><code>cost-to-done compare-harbor \
   fast=./jobs/fast \
   careful=./jobs/careful \
   --output comparison.html</code></pre><p class="code-foot">Replace both paths with completed jobs. Each task needs one trial per job and matching checksums. Missing costs stay unavailable.</p></div>
 </div>
-<div class="section-links"><a href="report.html">View synthetic sample report</a><a href="https://github.com/fraware/cost-to-done/blob/main/docs/compare-harbor.md">Harbor comparison guide</a><a href="https://github.com/fraware/cost-to-done#readme">Installation instructions</a><a href="https://github.com/fraware/cost-to-done/releases/tag/v0.1.0">v0.1.0 release</a></div>
+<div class="section-links"><a href="report.html">View synthetic sample report</a><a href="https://github.com/fraware/cost-to-done/blob/main/docs/compare-harbor.md">Harbor comparison guide</a><a href="https://github.com/fraware/cost-to-done#readme">Installation instructions</a><a href="https://github.com/fraware/cost-to-done/releases/tag/v0.2.0">v0.2.0 release</a></div>
 </section>
 
 <section class="section" aria-labelledby="external-title"><div class="section-header"><h2 id="external-title">Terminal-Bench 4.1 economics</h2><p>32 external submission records and 10,560 recorded trials, analyzed from pinned aggregate metadata.</p></div><p>GPT-6.2 Sol and Astra with Codex recorded 203 and 205 accepted trials, with reported inference costs per accepted trial of $1.72 and $6.87. Cost completeness, retry expenditure and paired task support have not been independently verified.</p><div class="section-links"><a href="terminal-bench.html">Explore and filter all 32 records</a><a href="data/terminal-bench-4-1.json">Download derived data</a></div></section>

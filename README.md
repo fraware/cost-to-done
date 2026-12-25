@@ -2,7 +2,15 @@
 
 Compare coding agents by **cost per successful task**. Count what you spent on failed attempts, too.
 
-[Try the browser calculator](https://fraware.github.io/cost-to-done/calculator.html) · [Compare existing Harbor jobs](docs/compare-harbor.md) · [View a synthetic report](https://fraware.github.io/cost-to-done/report.html) · [Documentation](docs/README.md)
+[Compare two runs locally](https://fraware.github.io/cost-to-done/compare.html) · [Try the browser calculator](https://fraware.github.io/cost-to-done/calculator.html) · [Compare existing Harbor jobs](docs/compare-harbor.md) · [View a synthetic report](https://fraware.github.io/cost-to-done/report.html) · [Documentation](docs/README.md)
+
+## Did the same tasks pass?
+
+Two historical SWE-agent submissions shared 58 resolutions on 492 comparable SWE-bench Verified IDs. Claude 3 Opus alone resolved 21 and GPT-4 alone resolved 54. Eight IDs had missing or contradictory records. These reports support an outcome comparison only.
+
+[![Explore 492 comparable tasks and eight uncertain records](docs/launch-media/overlap.png)](https://fraware.github.io/cost-to-done/compare.html)
+
+[Study and replication](docs/overlap-study.md) · [Local Harbor and Inspect AI guide](docs/comparison.md) · [Watch the demonstration](docs/launch-media/compare.mp4)
 
 ## What did a successful Terminal-Bench trial cost?
 
@@ -23,12 +31,12 @@ These figures come from third-party aggregates. Cost coverage and retry historie
 
 Import Harbor results or structured trial receipts to generate your own local HTML report.
 
-Install the [v0.1.0 alpha release](https://github.com/fraware/cost-to-done/releases/tag/v0.1.0). Python 3.11–3.13 on Linux is covered by CI. No API key, Docker or paid service is needed for this example. The package is not on PyPI.
+Install the [v0.2.0 alpha release](https://github.com/fraware/cost-to-done/releases/tag/v0.2.0). Python 3.11–3.13 on Linux is covered by CI. No API key, Docker or paid service is needed for this example. The package is not on PyPI.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install https://github.com/fraware/cost-to-done/releases/download/v0.1.0/cost_to_done-0.1.0-py3-none-any.whl
+python -m pip install https://github.com/fraware/cost-to-done/releases/download/v0.2.0/cost_to_done-0.2.0-py3-none-any.whl
 cost-to-done demo --output demo.html
 ```
 
@@ -46,7 +54,7 @@ Replace the example paths with your own completed jobs. The comparison checks ma
 
 ### Did the same tasks pass?
 
-Two setups that each pass 80 of 100 tasks might share as few as 60 successful tasks. The [source checkout](docs/getting-started.md) adds an overlap table for every pair of jobs and a machine-readable cost per recorded pass. The published v0.1.0 wheel has the earlier comparison. [See the worked example](docs/compare-harbor.md#reading-a-comparison).
+Two setups that each pass 80 of 100 tasks might share as few as 60 successful tasks. The [source checkout](docs/getting-started.md) adds an overlap table for every pair of jobs and a machine-readable cost per recorded pass. Both features ship in v0.2.0. [See the worked example](docs/compare-harbor.md#reading-a-comparison).
 
 ## DeepSWE recovery accounting
 
@@ -91,7 +99,7 @@ The prepared task pins Git objects, staged file hashes and a Python runtime imag
 
 Run no-model controls on the defective starter and known correct reference using Harbor 0.27.0, Python 3.12 and Docker. Bind the resulting acceptance evidence with `qualify-repo-task`. Follow the [complete repository-task walkthrough](docs/repository-task.md).
 
-**Current boundary:** the external-task gateway and matched comparison have passed actual Harbor/Pi integration tests with a fictional provider. A fixed public synthetic pilot and a separately guarded four-task upstream development panel are available from source through explicitly authorized maintainer workflows. The upstream panel passed credential-free preflight and starter/reference capture-and-replay qualification; no paid results are claimed. These newer upstream audit workflows are available in the source checkout, not the v0.1.0 wheel. See [upstream controls and evidence review](docs/external-corpus-controls.md). Arbitrary paid repository execution is not enabled.
+**Current boundary:** the external-task gateway and matched comparison have passed actual Harbor/Pi integration tests with a fictional provider. A fixed public synthetic pilot and a separately guarded four-task upstream development panel are available from source through explicitly authorized maintainer workflows. The upstream panel passed credential-free preflight and starter/reference capture-and-replay qualification; no paid results are claimed. These upstream audit workflows run from the source checkout. See [upstream controls and evidence review](docs/external-corpus-controls.md). Arbitrary paid repository execution is not enabled.
 
 ## Choose the workflow you need
 

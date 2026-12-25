@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cost-to-done"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open, reproducible accounting for the real cost of verified AI work"
 requires-python = ">=3.11"
 license = "MIT"
@@ -18,6 +18,9 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Testing",
 ]
+
+[project.optional-dependencies]
+inspect = ["inspect-ai==0.3.298"]
 
 [project.urls]
 Homepage = "https://fraware.github.io/cost-to-done/"

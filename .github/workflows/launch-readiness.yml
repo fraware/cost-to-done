@@ -28,9 +28,11 @@ jobs:
           cd "$RUNNER_TEMP/new-user"
           python -m venv .venv
           source .venv/bin/activate
-          python -m pip install 'https://github.com/fraware/cost-to-done/releases/download/v0.1.0/cost_to_done-0.1.0-py3-none-any.whl'
+          version="$(curl -fsSL "https://raw.githubusercontent.com/fraware/cost-to-done/${{ github.event.pull_request.base.sha || github.sha }}/pyproject.toml" | python -c 'import sys,tomllib; print(tomllib.loads(sys.stdin.read())["project"]["version"])')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          python -m pip install "https://github.com/fraware/cost-to-done/releases/download/v$version/cost_to_done-${version}-py3-none-any.whl"
           python -m pip check
-          python -c 'from importlib.metadata import version; assert version("cost-to-done") == "0.1.0"'
+          python -c 'import sys; from importlib.metadata import version; assert version("cost-to-done") == sys.argv[1]' "$version"
           cost-to-done demo --output demo.html
           grep -qi synthetic demo.html
           for command in compare-harbor report-harbor validate report prepare-repo-task validate-repo-task qualify-repo-task report-panel report-repo-rehearsal run-harbor-gateway; do
@@ -65,7 +67,9 @@ jobs:
           python3 scripts/prepare_site_fonts.py
           mkdir "$RUNNER_TEMP/live"
           files=()
-          if [[ -f docs/calculator.js ]]; then files+=(calculator.js); fi
+          for asset in calculator.js compare.html compare.js compare.css data/overlap.js launch-media/overlap.png launch-media/compare.mp4; do
+            if [[ -f "docs/$asset" ]]; then files+=("$asset"); fi
+          done
           for file in "${files[@]}" index.html calculator.html report.html terminal-bench.html deepswe.html site.css benchmark-explorer.js data/terminal-bench-4-1.json data/deepswe-recovery.json fonts/IBMPlexSans-Regular.woff2 fonts/IBMPlexSans-Medium.woff2 fonts/IBMPlexSans-SemiBold.woff2 fonts/IBMPlexSans-Bold.woff2 fonts/IBMPlexMono-Regular.woff2 fonts/OFL.txt; do
             mkdir -p "$RUNNER_TEMP/live/$(dirname "$file")"
             curl --fail --silent --show-error --location --max-time 30 --retry 2 "https://fraware.github.io/cost-to-done/$file" --output "$RUNNER_TEMP/live/$file"

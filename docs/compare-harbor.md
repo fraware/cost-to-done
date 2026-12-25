@@ -21,7 +21,7 @@ Use 2–8 named jobs. A name contains ASCII letters, digits, dots, hyphens or un
 
 ## Reading a comparison
 
-The source checkout adds a cost breakdown and a table of shared outcomes. The published v0.1.0 wheel provides the earlier comparison.
+Version 0.2.0 adds a cost breakdown and a table of shared outcomes. The published v0.1.0 wheel provides the earlier comparison.
 
 Suppose two jobs each pass 2 of 3 tasks. The first passes tasks A and B. The second passes B and C. The overlap table shows one shared pass and one unique pass on each side. An infrastructure error on either side places the task in its own category, even if the other side passed. Each task counts once per pair.
 

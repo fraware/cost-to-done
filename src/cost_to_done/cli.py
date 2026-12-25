@@ -140,8 +140,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--acknowledge-no-provider-hard-cap", action="store_true")
     p = subs.add_parser("gateway-status", help="Read local admission ledger without provider calls")
     p.add_argument("ledger", type=Path)
+    p = subs.add_parser("compare-inspect", help="Export two local Inspect AI logs for the browser")
+    p.add_argument("left", type=Path)
+    p.add_argument("right", type=Path)
+    p.add_argument("--scorer", required=True, help="Binary score key (C/I or 1/0)")
+    p.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command == "compare-inspect":
+            from .inspect_adapter import compare_inspect
+            compare_inspect(args.left, args.right, args.scorer, args.output)
+            print(f"Local comparison written to {args.output}. Review sample IDs before sharing.")
+            return 0
         if args.command == "demo":
             write_report(analyze([parse_trial(row) for row in demo_rows()]), args.output,
                          title="Synthetic comparison", demo=True)
