@@ -3,8 +3,10 @@ import argparse
 import hashlib
 import itertools
 import json
+import time
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 REVISION = "40f164d5b8f1d249bf95a6df8b74b577fd8e519d"
 ROOT = f"https://raw.githubusercontent.com/SWE-bench/experiments/{REVISION}/evaluation/verified/"
@@ -17,6 +19,28 @@ PINS = {
 }
 
 
+def fetch_report(name: str, digest: str) -> bytes:
+    """Retry temporary download failures. Reject changed bytes immediately."""
+    suffix = name + "/results/results.json"
+    urls = (ROOT + suffix,
+            "https://api.github.com/repos/SWE-bench/experiments/contents/evaluation/verified/"
+            + suffix + "?ref=" + REVISION)
+    for attempt in range(6):
+        request = Request(urls[attempt % 2], headers={"Accept": "application/vnd.github.raw+json"})
+        try:
+            with urlopen(request, timeout=25) as response:
+                raw = response.read(200_000)
+        except (URLError, TimeoutError, ConnectionError) as exc:
+            if attempt == 5 or (isinstance(exc, HTTPError) and exc.code not in {408, 429, 500, 502, 503, 504}):
+                raise
+            time.sleep(2**attempt)
+            continue
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError(f"{name}: downloaded bytes differ")
+        return raw
+    raise RuntimeError("exhausted report downloads")
+
+
 def reconstruct(directory: Path, download: bool = False) -> dict:
     """Retain contradictory and missing generation labels as unknown."""
     jobs = []
@@ -24,10 +48,7 @@ def reconstruct(directory: Path, download: bool = False) -> dict:
         path = directory / (name + ".json")
         if download and not path.exists():
             directory.mkdir(parents=True, exist_ok=True)
-            with urlopen(ROOT + name + "/results/results.json", timeout=60) as response:
-                raw = response.read(200_000)
-            if hashlib.sha256(raw).hexdigest() != digest:
-                raise ValueError(f"{name}: downloaded bytes differ")
+            raw = fetch_report(name, digest)
             with path.open("xb") as stream:
                 stream.write(raw)
         raw = path.read_bytes()
