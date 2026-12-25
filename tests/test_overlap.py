@@ -1,12 +1,30 @@
 """Validate the public task matrix independently of the download routine."""
+import hashlib
+import io
 import itertools
 import json
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+from scripts.overlap_study import REVISION, fetch_report
 
 
 class PublicStudyTests(unittest.TestCase):
+    def test_report_fallback_preserves_revision_and_digest(self):
+        failed = HTTPError("url", 503, "busy", {}, None)
+        with patch("scripts.overlap_study.time.sleep"), patch(
+            "scripts.overlap_study.urlopen", side_effect=[failed, io.BytesIO(b"data")]
+        ) as reads:
+            self.assertEqual(fetch_report("test", hashlib.sha256(b"data").hexdigest()), b"data")
+            self.assertIn(REVISION, reads.call_args.args[0].full_url)
+        with patch("scripts.overlap_study.urlopen", return_value=io.BytesIO(b"changed")) as reads:
+            with self.assertRaises(ValueError):
+                fetch_report("test", hashlib.sha256(b"data").hexdigest())
+            self.assertEqual(reads.call_count, 1)
+
     def test_support_and_exclusive_groups(self):
         source = Path(__file__).resolve().parents[1] / "docs/data/overlap.js"
         study = json.loads(source.read_text().removeprefix("const study = ").rstrip(";\n"))
